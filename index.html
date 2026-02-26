@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jaring-Jaring Makanan, Rantai Makanan dan Piramida Makanan dalam Ekosistem</title>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+     margin:0;
+    font-family:'Comic Sans MS', cursive;
+    background: linear-gradient(-45deg,#56ab2f,#a8e063,#4facfe,#43e97b);
+    background-size:400% 400%;
+    animation: gradientMove 10s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+.container{
+    background:white;
+    width:95%;
+    max-width:750px;
+    padding:25px;
+    border-radius:25px;
+    box-shadow:0 15px 30px rgba(0,0,0,0.3);
+    text-align:center;
+    position:relative;
+}
+h1{color:#2e7d32;font-size:20px;}
+.status{
+    background:#4CAF50;
+    color:white;
+    padding:5px 10px;
+    border-radius:10px;
+    display:inline-block;
+}
+input{
+    padding:10px;
+    margin:8px;
+    width:85%;
+    border-radius:12px;
+    border:1px solid #ccc;
+}
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+}
+.login-btn{background:#2e7d32;color:white;}
+.option{
+    display:block;
+    width:100%;
+    background:#f5f5f5;
+    margin-top:8px;
+}
+.option:hover{background:#ddd;}
+.correct{background:#4CAF50 !important;color:white;}
+.wrong{background:#e53935 !important;color:white;}
+.next-btn{background:#1976d2;color:white;margin-top:10px;}
+.info-user{
+    background:#e3f2fd;
+    padding:8px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+/* Animasi Hewan */
+.animal{
+    position:absolute;
+    font-size:40px;
+    animation: float 6s infinite ease-in-out;
+}
+.a1{top:10px;left:10px;}
+.a2{bottom:10px;right:20px;}
+.a3{top:50%;left:-30px;}
+.a4{top:20%;right:-30px;}
+.a5{bottom:15%;left:40%;}
+.a6{top:70%;right:35%;}
+
+.animal{
+    position:absolute;
+    font-size:45px;
+    animation: float 5s infinite ease-in-out;
+}
+@keyframes gradientMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.ranking{
+    background:#fff3cd;
+    padding:8px;
+    border-radius:10px;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="animal a1">🐼</div>
+<div class="animal a2">🦊</div>
+<div class="animal a3">🐸</div>
+<div class="animal a4">🐯</div>
+<div class="animal a5">🐵</div>
+<div class="animal a6">🐰</div>
+
+<div class="container" id="loginPage">
+    <h1>Jaring-Jaring Makanan, Rantai Makanan dan Piramida Makanan dalam Ekosistem</h1>
+    <input type="text" id="nama" placeholder="Masukkan Nama">
+    <input type="text" id="kelas" placeholder="Masukkan Kelas">
+    <br>
+    <button class="login-btn" onclick="login()">Masuk ke Quiz</button>
+</div>
+
+<div class="container" id="quizPage" style="display:none;">
+    <div class="info-user" id="infoUser"></div>
+    <div class="ranking" id="rankingBox"></div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <button class="next-btn" onclick="nextQuestion()">Next ➡</button>
+</div>
+
+<!-- SOUND -->
+<audio id="soundCorrect" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="soundWrong" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<!-- 🎵 MUSIK LATAR LEMBUT -->
+<audio id="bgMusic" autoplay loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-sunny.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+let currentQuestion = 0;
+let score = 0;
+let userName = "";
+let userClass = "";
+let isAnswered = false;
+
+/* ================= LOGIN ================= */
+
+function login(){
+    userName = document.getElementById("nama").value.trim();
+    userClass = document.getElementById("kelas").value.trim();
+
+    if(userName === "" || userClass === ""){
+        Swal.fire("Isi dulu ya 😅","","warning");
+        return;
+    }
+
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("quizPage").style.display="block";
+    document.getElementById("infoUser").innerHTML =
+        "👩‍🎓 "+userName+" | 🏫 "+userClass;
+
+    loadQuestion();
+    showRanking();
+
+    // Play musik (untuk jaga-jaga jika autoplay diblok browser)
+    document.getElementById("bgMusic").play().catch(()=>{});
+}
+
+const questions = [
+
+{
+q:"Mengapa tumbuhan hijau selalu menempati posisi sebagai produsen di awal setiap rantai makanan?",
+a:[
+"Tumbuhan memiliki banyak predator (herbivora), sehingga alasan ini tidak tepat secara ekologis.",
+"Karena tumbuhan merupakan satu-satunya organisme yang tidak membutuhkan nutrisi dari lingkungan.",
+"Karena jumlah populasi tumbuhan selalu lebih besar daripada hewan di setiap ekosistem.",
+"Karena mereka mampu mengubah energi cahaya menjadi energi kimia melalui fotosintesis."
+],
+correct:3
+},
+
+{
+q:"Dalam jaring-jaring makanan, apa yang terjadi jika satu spesies konsumen primer mengalami kepunahan mendadak?",
+a:[
+"Jumlah dekomposer akan meningkat pesat secara permanen.",
+"Produsen akan berhenti berfotosintesis karena tidak ada lagi yang memakannya.",
+"Ekosistem akan segera runtuh karena hilangnya satu jalur aliran energi.",
+"Konsumen sekunder akan mencari sumber makanan lain yang tersedia dalam jaring-jaring tersebut."
+],
+correct:3
+},
+
+{
+q:"Apa perbedaan mendasar antara piramida jumlah dan piramida biomassa?",
+a:[
+"Piramida jumlah menghitung individu, sedangkan piramida biomassa mengukur berat total organisme.",
+"Piramida jumlah hanya berlaku di darat, sementara piramida biomassa hanya di air.",
+"Piramida biomassa menunjukkan kecepatan fotosintesis, sedangkan piramida jumlah menunjukkan jumlah predator.",
+"Piramida jumlah selalu berbentuk segitiga sempurna, sedangkan piramida biomassa selalu terbalik."
+],
+correct:0
+},
+
+{
+q:"Mengapa dalam rantai makanan organisme konsumen tidak dapat membuat makanannya sendiri?",
+a:[
+"Karena konsumen harus memakan daging untuk mendapatkan oksigen.",
+"Karena tubuh konsumen terlalu besar untuk memproses energi dari udara.",
+"Karena konsumen hanya hidup di lingkungan yang tidak terjangkau sinar matahari.",
+"Karena konsumen tidak memiliki klorofil untuk melakukan proses fotosintesis."
+],
+correct:3
+},
+
+{
+q:"Apa peran spesifik dekomposer dalam mengubah zat organik menjadi zat anorganik?",
+a:[
+"Menguraikan bangkai dan tumbuhan mati agar nutrisinya dapat diserap kembali oleh produsen.",
+"Membantu predator mengejar mangsanya dengan menguraikan jejak bau.",
+"Menjadi sumber makanan utama bagi semua jenis konsumen puncak.",
+"Menghasilkan energi cahaya untuk membantu proses fotosintesis di malam hari."
+],
+correct:0
+},
+
+{
+q:"Pada piramida makanan ekosistem darat, jika seekor ayam memakan serangga, maka ayam tersebut berada pada tingkatan trofik ke berapa?",
+a:[
+"Trofik 3.",
+"Trofik 2.",
+"Trofik 1.",
+"Trofik 4."
+],
+correct:0
+},
+
+{
+q:"Dalam ekosistem laut, organisme manakah yang memiliki peran serupa dengan rumput di ekosistem darat?",
+a:[
+"Zooplankton.",
+"Ikan kecil.",
+"Fitoplankton.",
+"Mikroorganisme pengurai."
+],
+correct:2
+},
+
+{
+q:"Jika seekor burung elang mati dalam suatu ekosistem, ke manakah aliran materi organik dari tubuhnya akan berakhir?",
+a:[
+"Diserap langsung oleh akar tumbuhan melalui proses fotosintesis.",
+"Menjadi energi murni yang meningkatkan suhu ekosistem secara permanen.",
+"Dihancurkan oleh dekomposer menjadi zat anorganik yang menyuburkan produsen.",
+"Materi tersebut akan menghilang ke atmosfer dalam bentuk gas."
+],
+correct:2
+},
+
+{
+q:"Apa yang membedakan jaring-jaring makanan dari rantai makanan konvensional?",
+a:[
+"Jaring-jaring makanan hanya melibatkan interaksi antara predator puncak.",
+"Rantai makanan lebih stabil terhadap kepunahan salah satu spesies dibandingkan jaring-jaring makanan.",
+"Jaring-jaring makanan selalu dimulai dari dekomposer, bukan produsen.",
+"Organisme dalam jaring-jaring makanan memiliki lebih banyak pilihan sumber makanan."
+],
+correct:3
+},
+
+{
+q:"Manakah dari berikut ini yang paling tepat menggambarkan peran produsen dalam suatu ekosistem?",
+a:[
+"Organisme yang hanya memangsa hewan lain untuk menjaga keseimbangan populasi.",
+"Makhluk hidup yang menghasilkan energi sendiri melalui proses fotosintesis menggunakan cahaya matahari.",
+"Organisme yang mendapatkan energi dengan memakan sisa-sisa makhluk hidup yang telah mati.",
+"Hewan yang mengonsumsi tumbuhan secara langsung untuk mendapatkan nutrisi."
+],
+correct:1
+}
+
+];
+
+/* LOAD */
+function loadQuestion(){
+    isAnswered=false;
+    let q = questions[currentQuestion];
+    document.getElementById("question").innerText =
+        (currentQuestion+1)+". "+q.q;
+
+    let html="";
+    q.a.forEach((opt,i)=>{
+        html+=`<button class="option" onclick="checkAnswer(${i},this)">
+        ${opt}</button>`;
+    });
+    document.getElementById("options").innerHTML=html;
+}
+
+function checkAnswer(i,btn){
+    if(isAnswered) return;
+    isAnswered=true;
+
+    let correct = questions[currentQuestion].correct;
+    let buttons=document.querySelectorAll(".option");
+    buttons.forEach(b=>b.disabled=true);
+
+    if(i===correct){
+        btn.classList.add("correct");
+        document.getElementById("soundCorrect").play();
+        score++;
+    }else{
+        btn.classList.add("wrong");
+        buttons[correct].classList.add("correct");
+        document.getElementById("soundWrong").play();
+    }
+}
+
+function nextQuestion(){
+    if(!isAnswered){
+        Swal.fire("Jawab dulu ya 😊");
+        return;
+    }
+
+    if(currentQuestion < questions.length-1){
+        currentQuestion++;
+        loadQuestion();
+    }else{
+        let nilai=Math.round((score/questions.length)*100);
+
+        if(nilai===100){
+            confetti({
+                particleCount:200,
+                spread:120,
+                origin:{y:0.6}
+            });
+        }
+
+        Swal.fire(
+            "Quiz Selesai!",
+            "Skor kamu: "+nilai,
+            "success"
+        );
+
+        saveRanking(userName,score);
+        currentQuestion=0;
+        score=0;
+        loadQuestion();
+        showRanking();
+    }
+}
+
+/* RANKING */
+function saveRanking(name,score){
+    let data=JSON.parse(localStorage.getItem("ranking"))||[];
+    data.push({name,score});
+    data.sort((a,b)=>b.score-a.score);
+    localStorage.setItem("ranking",JSON.stringify(data.slice(0,5)));
+}
+
+</script>
+</body>
+</html>
